@@ -1,0 +1,214 @@
+<?php
+#######################################################
+/**                                                   #
+ * Bel-CMS [Content management system]                #
+ * @version 6.0.0 [PHP8.5]                            #
+ * @link https://bel-cms.dev                          #
+ * @license MIT license                               #
+ * @author as Stive - stive@determe.be                #
+*/                                                    #
+#######################################################
+declare(strict_types=1);                              #
+#######################################################
+namespace BelCMS\Core;                                #
+use BelCMS\system\Common;
+#######################################################
+if (!defined('CHECK_INDEX')):
+    header($_SERVER['SERVER_PROTOCOL'] . ' 403 Direct access forbidden');
+    exit('<!doctype html><html><head><meta charset="utf-8"><title>BEL-CMS : Error 403 Forbidden</title><style>h1{margin: 20px auto;text-align:center;color: red;}p{text-align:center;font-weight:bold;</style></head><body><h1>HTTP Error 403 : Forbidden</h1><p>You don\'t permission to access / on this server.</p></body></html>');
+endif;
+#######################################################
+$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+final class Routing
+{
+    public $link = '';
+
+    public function __construct()
+    {
+        if (isset($_GET['params']) AND !empty($_GET['params'])) {
+            if ($_GET['params']) {
+                $this->link = explode('/', $_GET['params']);
+            }
+        } else {
+            $this->link = array();
+        }
+    }
+    #########################################
+    # return le lien complet en tableau
+    #########################################
+    public static function link () : array
+    {
+        $return     = null;
+        $Routing    = new Routing;
+        $return     = $Routing->link;
+        return $return;
+    }
+    #########################################
+    # return le nom de la vu.
+    # https://bel-cms.dev//=>NomDeLaPage/subcat/nom/id
+    #########################################
+    public static function page ($page = null)
+    {
+        if ($page === null) {
+            $page = 'news';
+        }
+        $return = null;
+        $dispatcher = new Routing;
+        if (count($dispatcher->link) != 0 AND isset($dispatcher->link[0])) {
+            $return = Common::VarSecure($dispatcher->link[0], null);
+        } else {
+            $return = Common::VarSecure($page, null);
+        }
+        return $return;
+    }
+    #########################################
+    # return le nom de la vu.
+    # https://bel-cms.dev/news/=>view<=/nom/id
+    #########################################
+    public static function view () : string
+    {
+        $return = 'index';
+        $dispatcher = new Routing;
+        if (count($dispatcher->link) != 0 AND isset($dispatcher->link[1]) AND !empty($dispatcher->link[1])) {
+            if (Common::VarSecure($dispatcher->link[1], null) === false) {
+                $return = 'index';
+            } else {
+                $return = Common::VarSecure($dispatcher->link[1], null);
+            }
+        }
+        return $return;
+    }
+    #########################################
+    # return l'ID ex: numéro de la
+    # https://bel-cms.dev/news/view/=>id<=
+    #########################################
+    public static function id ()
+    {
+        $return = 0;
+        $dispatcher = new Routing;
+        if (isset($dispatcher->link[2]) AND !empty($dispatcher->link[2])) {
+            $return = $dispatcher->link[2];
+        }
+        return $return;
+    }
+    #########################################
+    # return le nom : sert uniquement pour le SEO
+    # https://bel-cms.dev/news/view/nom/=>leNom<=
+    #########################################
+    public static function name () : string
+    {
+        $return = 0;
+        $dispatcher = new Routing;
+        if (isset($dispatcher->link[3]) AND !empty($dispatcher->link[3])) {
+            $return = Secure::isString($dispatcher->link[3]);
+        }
+        return $return;
+    }
+    #########################################
+    # return true si c'est une page
+    #########################################
+    public static function isPage ($pages = null): bool
+    {
+        $dossiers = array();
+/*
+        if ($pages == null) {
+            $page = $_SESSION['CONFIG_CMS']['CMS_DEFAULT_PAGE'];
+        }
+        */
+        $chemin = ROOT. '/modules';
+
+        foreach (scandir($chemin) as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            if (is_dir($chemin . DIRECTORY_SEPARATOR . $item)) {
+                $dossiers[] = $item;
+            }
+        }
+
+        if (in_array($pages, $dossiers)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+    #########################################
+    # return true si la page doit-être,
+    # redirigé vers l'administration.
+    ######################################### 
+    public static function isManagement() : bool
+    {
+        $return = false;
+        $getManagement = array(
+            'admin',
+            'Administration',
+            'Admin',
+            'Management',
+            'management',
+        );
+        foreach ($getManagement as $k) {
+            if (array_key_exists($k, $_REQUEST)) {
+                $return = true;
+                break;
+            }
+        }
+        return $return;
+    }
+    #########################################
+    # return si la page doit-être redirigé vers
+    # du json return entête : json_encode();
+    #########################################
+    public static function IsJson () : bool
+    {
+        $return = false;
+        if (isset($_GET['json']) or isset($_GET['jquery'])) {
+            $return = true;
+        }
+        return $return;
+    }
+    #########################################
+    # return la page sans les modules ou
+    # extension que du HTML.
+    #########################################
+    public static function IsEcho () : bool
+    {
+        $return = false;
+        if (isset($_GET['echo'])) {
+            $return = true;
+        }
+        return $return;
+    }
+    #########################################
+    # return le type mime
+    # echo (sans tpl), json, echo (avec tpl)
+    #########################################
+    public static function header () : string
+    {
+        $page = $_SESSION['CONFIG_CMS']['CMS_DEFAULT_PAGE'];
+        if (isset($_GET['text'])) {
+            $return = 'text/plain';
+        } else if (isset($_GET['json']) or isset($_GET['jquery'])) {
+            $return = 'application/json';
+        } else if (Dispatcher::isPage() === true) {
+            $return = 'text/html';
+        } else {
+            $return = 'text/html';
+        }
+        return $return;
+    }
+    #########################################
+    # return le numero de la page 
+    # ex: https://bel-cms.dev/news/le_nom/id?page=1
+    #########################################
+    public static function RequestPages () : int
+    {
+        $return = 0;
+        if (isset($_GET['page']) AND is_numeric($_GET['page']) ) {
+            $return = intval($_GET['page']);
+        } else {
+            $return = 1;
+        }
+        return $return;
+    }
+}
