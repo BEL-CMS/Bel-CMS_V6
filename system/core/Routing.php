@@ -190,7 +190,7 @@ final class Routing
             $return = 'text/plain';
         } else if (isset($_GET['json']) or isset($_GET['jquery'])) {
             $return = 'application/json';
-        } else if (Dispatcher::isPage() === true) {
+        } else if (Routing::isPage() === true) {
             $return = 'text/html';
         } else {
             $return = 'text/html';

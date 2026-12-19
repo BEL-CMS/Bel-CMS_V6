@@ -293,7 +293,7 @@ final class Common
         return min(self::ConvertPHPSizeToBytes(ini_get('post_max_size')), self::ConvertPHPSizeToBytes(ini_get('upload_max_filesize')));
     }
 
-    public static function ConvertPHPSizeToBytes ($s)
+    public static function ConvertPHPSizeToBytes ($s): int
     {
         if (is_numeric($s)) {
             return $s;

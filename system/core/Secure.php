@@ -58,19 +58,19 @@ final class Secure
 	}
 	public static function dateToSql(string $date): string|false
 	{
-			if (!preg_match('/^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/(\d{4})$/', $date, $match)) {
-				return false;
-			}
+		if (!preg_match('/^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/(\d{4})$/', $date, $match)) {
+			return false;
+		}
 
-			$day   = (int) $match[1];
-			$month = (int) $match[2];
-			$year  = (int) $match[3];
+		$day   = (int) $match[1];
+		$month = (int) $match[2];
+		$year  = (int) $match[3];
 
-			if (!checkdate($month, $day, $year)) {
-				return false;
-			}
+		if (!checkdate($month, $day, $year)) {
+			return false;
+		}
 
-			return sprintf('%04d-%02d-%02d', $year, $month, $day);
+		return sprintf('%04d-%02d-%02d', $year, $month, $day);
 	}
 }
 ?>

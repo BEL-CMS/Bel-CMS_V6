@@ -14,6 +14,7 @@ namespace BelCMS\Core;                                #
 #######################################################
 use BelCMS\Core\Errors\ErrorPage;                     #
 use BelCMS\Core\Templates;                            #
+use BelCMS\Core\User;                                 #
 use RuntimeException;                                 #
 #######################################################
 if (!defined('CHECK_INDEX')):
@@ -24,7 +25,8 @@ endif;
 final class BelCMS
 {
 	public string $template;
-	public string $module;
+	public string $module = '';
+	private string $page = '';
 
 	public function __construct()
 	{
@@ -36,6 +38,9 @@ final class BelCMS
 	{
 		$config = new ConfigCMS();
 		$_SESSION['CONFIG'] = $config->loadConfig();
+		new User();
+		$groups = new Groups;
+		$_SESSION['GROUPS'] = $groups->loadGroups();
 	}
 
 	public function run ()
@@ -126,10 +131,15 @@ final class BelCMS
 
 		call_user_func_array([$newPage, $view], Routing::link());
 
-        if (ob_get_length() != 0) {
-            ob_end_clean();
-        }
-        return $newPage->module;
+		if (empty($newPage->module)) {
+			$page = ob_get_contents();
+			if (ob_get_length() != 0) {
+				ob_end_clean();
+			}
+			return $page;
+		} else {
+			return $newPage->module ?? '';
+		}
 	}
 
 	private function getLangs ()
