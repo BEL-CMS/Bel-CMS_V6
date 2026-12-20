@@ -27,6 +27,9 @@ final class User
     public function __construct ()
     {
 		self::loginCookies();
+		if (isset($_SESSION['USER'])) {
+			self::autoUpdateSession();
+		}
 	}
     #######################################################
     # Vérifie si l'utilisateur est connecté
@@ -45,34 +48,26 @@ final class User
 	public function loginCookies ()
 	{
 		if (isset($_COOKIE['BELCMS_HASH_KEY_'.$_SESSION['CONFIG']['CMS_COOKIES']]) AND isset($_COOKIE['BELCMS_PASS_'.$_SESSION['CONFIG']['CMS_COOKIES']])) {
-			$hash_key = $hash_key = strlen($_COOKIE['BELCMS_HASH_KEY_'.$_SESSION['CONFIG']['CMS_COOKIES']]) == 32 ? $_COOKIE['BELCMS_HASH_KEY_'.$_SESSION['CONFIG']['CMS_COOKIES']] : false;
-			$name     = $_COOKIE['BELCMS_NAME_'.$_SESSION['CONFIG']['CMS_COOKIES']];
-			$pass     = $_COOKIE['BELCMS_PASS_'.$_SESSION['CONFIG']['CMS_COOKIES']];
+			if (!isset($_SESSION['USER'])) {
+				$Security   = new Security();
+				$hash_key   = $Security->getCookie('BELCMS_HASH_KEY_'.$_SESSION['CONFIG']['CMS_COOKIES']);
+				$password   = $Security->getCookie('BELCMS_PASS_'.$_SESSION['CONFIG']['CMS_COOKIES']);
+				$name       = $_COOKIE['BELCMS_NAME_'.$_SESSION['CONFIG']['CMS_COOKIES']];
 
-			$hash_key = Common::VarSecure($hash_key);
-			$pass     = Common::VarSecure($pass);
+				if (strlen($hash_key) != 32) {
+					return false;
+				}
 
-			$where[] = array('name' => 'hash_key',' value' => $hash_key);
-			$where[] = array('name' => 'username',' value' => $name);
+				$sql = new BDD();
+				$sql->table('TABLE_USERS');
+				$sql->where(array('name' => 'hash_key', 'value' => $hash_key));
+				$sql->queryOne();
+				$hash_user = $sql->data->password;
 
-			$sql = new BDD();
-			$sql->table('TABLE_USERS');
-			$sql->where($where);
-			$sql->queryOne();
-			$password = $sql->data->password;
-
-			$Security = new Security();
-
-			/*
-			if ($Security->passwordVerify($pass, $password)) {
-				self::autoUpdateSession();
-				$_SESSION['USER'] = self::getInfosUserAll($hash_key);
-				return true;
-			} else {
-				self::logout();
-				return false;
+				if ($Security->passwordVerify($password, $hash_user)) {
+					$_SESSION['USER'] = self::getInfosUserAll($hash_key);
+				}
 			}
-				*/
 		}
 	}
     #######################################################

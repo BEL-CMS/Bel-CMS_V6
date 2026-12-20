@@ -1,5 +1,25 @@
 <?php
 #######################################################
+# $Security = new \BelCMS\Core\Security();
+# // Chiffrement
+# $email = $Security->encrypt('contact@example.com');
+# // Déchiffrement
+# $email = $Security->decrypt($email);
+# // Mot de passe
+# $hash = $Security->passwordHash('MonMotDePasse');
+# if ($Security->passwordVerify('MonMotDePasse', $hash)) {
+# echo 'Mot de passe correct';
+# }
+# // Cookie
+# $Security->setCookie(
+# 'belcms_user',
+# ['id' => 15, 'username' => 'Stive'],
+# 86400
+# );
+// Lecture
+# $user = $Security->getCookie('belcms_user');
+#######################################################
+#######################################################
 /**                                                   #
  * Bel-CMS [Content management system]                #
  * @version 6.0.0 [PHP8.5]                            #
