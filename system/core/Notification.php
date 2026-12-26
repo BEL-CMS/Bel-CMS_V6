@@ -114,16 +114,78 @@ final class Notification
 	################################################
 	# Notification Full page| error - warning - success
 	################################################
-	public static function renderFull ($type = null, $text = 'BEL-CMS : Alert neutral', $title = 'Alert !', $redirect = null)
+	public static function renderFull ($type = null, $text = 'BEL-CMS : Alert neutral', $title = 'Alert !', $redirect = null, $color = 'red', $delay = 3)
 	{
-		$return = '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notification système</title>
-		<style>
-		*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,sans-serif;background:#f2f5f9;color:#29364a}.message-container{width:100%;max-width:550px;background:#fff;border-radius:12px;padding:40px;box-shadow:0 10px 40px rgba(0,0,0,.07);text-align:center;border-top:4px solid #e74c3c}.message-icon{width:75px;height:75px;margin:0 auto 25px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff0ef;color:#e74c3c;font-size:38px;font-weight:700}.message-container h1{font-size:23px;margin-bottom:15px;color:#26364a}.message-container p{color:#7a8798;font-size:15px;line-height:1.8}.message-info{margin-top:25px;padding:15px;border-radius:7px;background:#f7f9fc;color:#68778a;font-size:13px;line-height:1.7}.message-button{display:inline-block;margin-top:25px;padding:13px 28px;background:#147fe8;color:#fff;text-decoration:none;border-radius:6px;font-size:14px;font-weight:700;transition:.3s}.message-button:hover{background:#0866c4;transform:translateY(-2px)}.message-footer{margin-top:30px;font-size:12px;color:#a4afbd}.message-footer span{color:#147fe8;font-weight:700}@media(max-width:480px){.message-container{padding:30px 20px}}
-		</style></head><body>
-		<div class="message-container"><div class="message-icon">!</div><h1>'.htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'</h1>
-		<p>'.nl2br(htmlspecialchars($text,ENT_QUOTES,'UTF-8')).'</p>
-		<div class="message-info"><a href="javascript:history.back()" class="message-button">Retour au formulaire</a><div class="message-footer">Système de notification <span><a href="https://www.bel-cms.dev" target="_blank">Bel-CMS V6</a></span></div>
+		$error = htmlspecialchars($type, ENT_QUOTES, 'UTF-8');
+		// Durée du compte à rebours
+		switch ($type) {
+			case 'infos':
+				$ico   = '<i class="fa-brands fa-readme"></i>';
+				$color = '#418fde';
+			break;
+			case 'error':
+				$ico   = '<i class="fa-solid fa-square-xmark"></i>';
+				$color = '#dc3545';
+			break;
+			case 'success':
+				$ico   = '<i class="fa-solid fa-check-double"></i>';
+				$color = '#00a776';
+			break;
+			case 'warning':
+				$ico   = '<i class="fa-solid fa-triangle-exclamation"></i>';
+				$color = '#ffd43b';
+			break;
+		}
+		$return = '	<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notification - Bel-CMS</title><style>
+.notification-top,body{align-items:center;display:flex}*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh;justify-content:center;padding:20px;background:#101114;color:#e5e5e7;font-family:Arial,sans-serif}.notification-wrapper{width:100%;max-width:520px}.notification-header{display:flex;justify-content:space-between;align-items:center;padding:0 5px 18px;border-bottom:1px solid #303036;margin-bottom:20px}.brand{font-size:19px;font-weight:700;color:#fff}.brand i{margin-right:8px;color:#aaa}.version{font-size:10px;color:#999;letter-spacing:1px}.notification{background:#19191e;border:1px solid #dc3545;border-left:5px solid;border-radius:9px;padding:25px;box-shadow:0 12px 35px rgba(0,0,0,.35)}.notification.color{border-color:#dc3545}.notification-top{gap:17px;margin-bottom:20px}.notification-icon{width:55px;height:55px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.15);color:'.$color.';font-size:25px}.notification-title h1{font-size:21px;color:#fff;margin-bottom:6px}.notification-title span{font-size:11px;color:'.$color.';font-weight:700;letter-spacing:1px}.notification-message{color:#c4c4ca;font-size:14px;line-height:1.7}.notification-info{margin-top:22px;padding-top:17px;border-top:1px solid #34343a;color:#92929c;font-size:12px;line-height:1.6}.notification-system{margin-top:18px;padding:12px;background:#25252b;border-radius:6px;color:#aaaab2;font-size:12px}.notification-system i{margin-right:7px;color:#ff5264}.notification-footer{text-align:center;margin-top:20px;color:#696973;font-size:11px}
+				</style>
+			</head>
+		<body>
+		<div class="notification-wrapper">
+			<div class="notification-header">
+				<div class="brand">
+					<i class="fa-solid fa-shield-halved"></i>
+					Bel-CMS
+				</div>
+				<div class="version">SYSTÈME DE SÉCURITÉ</div>
+			</div>
+			<div class="notification" style="border-color: '.$color.'">
+				<div class="notification-top">
+					<div class="notification-icon">
+						'.$ico.'
+					</div>
+					<div class="notification-title">
+						<h1>'.htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'</h1>
+					</div>
+				</div>
+				<div class="notification-message">
+					'.nl2br(htmlspecialchars($text,ENT_QUOTES,'UTF-8')).'
+				</div>
+				<div class="notification-info">
+					Si vous pensez qu\'il s\'agit d\'une erreur, veuillez contacter l\'administrateur du site.
+				</div>';
+				if ($redirect != null):
+				$return .= '
+				<div class="notification-system"> <i class="fa-solid fa-circle-info"></i> Vous allez être redirigé dans
+					<div class="countdown" id="countdown" style="float: right;color:#FFF">'.$delay.'</div>
+				</div>';
+				endif;
+			$return .= '
+			</div>
 		</div>
+		<script type="text/javascript" src="/assets/plugins/fontawesome/all.min.js"></script>
+		<script>
+			let seconds = '.(int) $delay.';
+			const countdown = document.getElementById("countdown");
+			const timer = setInterval(() => {
+				seconds--;
+				countdown.textContent = seconds;
+				if (seconds <= 0) {
+					clearInterval(timer);
+					window.location.href = '.json_encode($redirect).';
+				}
+			}, 1000);
+		</script>
 		</body>
 		</html>';
 		return $return;

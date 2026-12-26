@@ -26,9 +26,10 @@ final class User
     #######################################################
     public function __construct ()
     {
-		self::loginCookies();
-		if (isset($_SESSION['USER'])) {
+		if (self::isLoggedIn()) {
 			self::autoUpdateSession();
+		} else {
+			self::loginCookies ();
 		}
 	}
     #######################################################
@@ -48,7 +49,7 @@ final class User
 	public function loginCookies ()
 	{
 		if (isset($_COOKIE['BELCMS_HASH_KEY_'.$_SESSION['CONFIG']['CMS_COOKIES']]) AND isset($_COOKIE['BELCMS_PASS_'.$_SESSION['CONFIG']['CMS_COOKIES']])) {
-			if (!isset($_SESSION['USER'])) {
+			if (isset($_SESSION['USER']) === false) {
 				$Security   = new Security();
 				$hash_key   = $Security->getCookie('BELCMS_HASH_KEY_'.$_SESSION['CONFIG']['CMS_COOKIES']);
 				$password   = $Security->getCookie('BELCMS_PASS_'.$_SESSION['CONFIG']['CMS_COOKIES']);
@@ -62,23 +63,26 @@ final class User
 				$sql->table('TABLE_USERS');
 				$sql->where(array('name' => 'hash_key', 'value' => $hash_key));
 				$sql->queryOne();
-				$hash_user = $sql->data->password;
-
-				if ($Security->passwordVerify($password, $hash_user)) {
-					$_SESSION['USER'] = self::getInfosUserAll($hash_key);
+				if (!empty($sql->data)) {
+					$hash_user = $sql->data->password;
+					if ($Security->passwordVerify($password, $hash_user)) {
+						$_SESSION['USER'] = self::getInfosUserAll($hash_key);
+					}
 				}
 			}
 		}
+		return true;
 	}
     #######################################################
     # Mise à jour de l'utilisateur
     #######################################################
 	public function autoUpdateSession ()
 	{
+		$user = $_SESSION['USER']->user->hash_key ?? '';
 		if (User::isLoggedIn() === true and Routing::view() != 'logout') {
 			$sql = New BDD();
 			$sql->table('TABLE_USERS');
-			$sql->where(array('name' => 'hash_key', 'value' => $_SESSION['USER']->hash_key));
+			$sql->where(array('name' => 'hash_key', 'value' => $user));
 			$sql->update(array('ip' => Common::GetIp(),'last_connect' => date('Y-m-d H:i:s')));
 			unset($sql);
 		}
@@ -96,7 +100,7 @@ final class User
         $updateUser = array('login_2fa' => 0);
         $sql = new BDD();
         $sql->table('TABLE_USERS');
-        $sql->where(array('name'=>'hash_key','value'=>$_SESSION['USER']->hash_key));
+        $sql->where(array('name'=>'hash_key','value'=>$_SESSION['USER']->user->hash_key));
         $sql->update($updateUser);
 		
 		$domain = ($_SERVER['HTTP_HOST']);
@@ -164,11 +168,11 @@ final class User
 					'name'  => 'hash_key',
 					'value' => $hash_key
 				));
+				/* Return info du social */
 				$social->fields(array('facebook','youtube','whatsapp','instagram','messenger','tiktok','snapchat','telegram','pinterest','x_twitter','reddit','linkedIn','skype','viber','teams_ms','discord','twitch'));
 				$social->isObject(false);
 				$social->queryOne();
 				$d = array('social' => (object) $social->data);
-				/* Return info du social */
 				/* Return info de la table user */
 				$user = new BDD();
 				$user->table('TABLE_USERS_PAGES');

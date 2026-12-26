@@ -22,12 +22,10 @@ final class Groups
 {
     public function loadGroups () : array
     {
-        $data = array();
-
         foreach (self::db() as $value) {
-            $data[$value->id_group] = array('name' => $value->name, 'color' => $value->color, 'image' => $value->image, 'description' => $value->description);
+            $_SESSION['GROUPS'] = array('name' => $value->name, 'color' => $value->color, 'image' => $value->image, 'description' => $value->description);
         }
-        return $data;
+        return $_SESSION['GROUPS'];
     }
 
     private function db () : array

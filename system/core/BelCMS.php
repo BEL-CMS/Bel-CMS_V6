@@ -38,9 +38,9 @@ final class BelCMS
 	{
 		$config = new ConfigCMS();
 		$_SESSION['CONFIG'] = $config->loadConfig();
-		new User();
 		$groups = new Groups;
 		$_SESSION['GROUPS'] = $groups->loadGroups();
+		new User();
 	}
 
 	public function run ()
