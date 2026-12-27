@@ -1,0 +1,84 @@
+section#belcms_section_user {
+    display: block;
+    width: 100%;
+}
+.accordion-button svg,
+.accordion-button i {
+    margin-right: 10px;
+}
+.accordion-body ul {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.accordion-body ul li {
+    display: block;
+    line-height: 30px;
+}
+.accordion-body ul li a {
+    font-weight: bold;
+    transition: all 200ms linear;
+}
+.accordion-body ul li a:hover {
+    margin-left: 10px;
+    transition: all 200ms linear;
+}
+.bg-cpolor-one {
+    background-color: var(--color-one);
+    color: #3e3f5e;
+}
+#belcms_section_user_form input {
+    background-color: #fff;
+    border: 1px solid #dedeea;
+    color: #3e3f5e;
+    transition: border-color .2s ease-in-out;
+}
+textarea {
+  background-image: linear-gradient(#F1F1F1 50%, #F9F9F9 50%);
+  background-size: 100% 4rem;
+  border: 1px solid #CCC;
+  width: 100%;
+  height: 150px;
+  line-height: 2rem;
+  margin: 0 auto;
+  padding: 4px 8px;
+}
+#belcms_section_user_table {
+    display: block;
+    padding: 5px;
+    border: 1px solid #dedeea;
+    border-collapse: collapse;
+    width: 100%;
+}
+#belcms_section_user_table tr {
+    display: flex;
+}
+#belcms_section_user_table tr td:first-child {
+    background-color: var(--color-one);
+    font-weight: bold;
+    text-align: center;
+}
+table#belcms_section_user_table tbody {
+    width: 100%;
+    display: block;
+}
+table#belcms_section_user_table tr td {
+  color: var(--belcms-color-a);
+  line-height: 30px;
+  border: 1px solid var(--border-color);
+  padding: 10px;
+  width: 50%;
+}
+table#belcms_section_user_table tr td:first-child {
+  background-color: var(--body-bg);
+  font-weight: bold;
+}
+.accordion-button:not(.collapsed) {
+  background-color: var(--body-bg);
+}
+.form-control,
+.input-group-text {
+    height: 35px;
+}
